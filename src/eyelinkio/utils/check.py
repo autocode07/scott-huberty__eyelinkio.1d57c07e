@@ -46,25 +46,3 @@ def _soft_import(name, purpose, strict=True):
     # so that error msg lines are aligned
     def indent(x):
         return x.rjust(len(x) + 14)
-
-    try:
-        mod = import_module(name)
-        return mod
-    except (ImportError, ModuleNotFoundError):
-        if strict:
-            raise RuntimeError(
-                f"For {purpose} to work, the {name} module is needed, "
-                + "but it could not be imported.\n"
-                + "\n".join(
-                    (
-                        indent(
-                            "use the following installation method "
-                            "appropriate for your environment:"
-                        ),
-                        indent(f"'pip install {name}'"),
-                        indent(f"'conda install -c conda-forge {name}'"),
-                    )
-                )
-            )
-        else:
-            return False
