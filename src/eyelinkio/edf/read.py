@@ -255,14 +255,14 @@ def _extract_calibration(info, messages):
     stimes = []
     for this_msg in messages:
         msg = this_msg["msg"].decode("ASCII")
-        if msg.startswith("!CAL") or msg.startswith("VALIDATE"):
+        if msg.startswith("VALIDATE") or msg.startswith("!CAL"):
             lines.append(msg)
             stimes.append(this_msg["stime"])
         if msg.startswith("GAZE_COORDS"):
             coords = msg.split()[-4:]
             coords = [int(round(float(c))) for c in coords]
             info["screen_coords"] = np.array(
-                [coords[2] - coords[0] + 1, coords[3] - coords[1] + 1], int
+                [1 + coords[2] - coords[0], 1 + coords[3] - coords[1]], int
             )
     calibrations = list()
     keys = ["point_x", "point_y", "offset", "diff_x", "diff_y"]
