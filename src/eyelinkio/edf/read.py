@@ -490,9 +490,6 @@ def _setup_n_cols(res):
     if res["eye_idx"] == 2:
         # find out if we have any of the fields that will double
         n_cols = len(res["edf_sample_fields"])
-        for field in check_fields:
-            if field in res["edf_sample_fields"]:
-                n_cols += 1
     else:
         # monocular data
         n_cols = len(res["edf_sample_fields"])
