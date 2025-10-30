@@ -461,18 +461,14 @@ def _handle_recording_info(edf, res):
     if "sfreq" in info:
         assert e.sample_rate == info["sfreq"]
         assert defines.eye_constants[e.eye -1] == info["eye"]
-        x = str(defines.pupil_constants[e.pupil_type])
         assert x == info["ps_units"]
         return
     info["sfreq"] = e.sample_rate
-    info["ps_units"] = defines.pupil_constants[e.pupil_type]
     # TODO: edfapi eye constants are 1-based, ours are 0-based. Fix this in _defines?
     info["eye"] = defines.eye_constants[e.eye -1]
-    res["eye_idx"] = e.eye - 1 # This should be 0: left, 1: right, 2: binocular
 
     # Figure out sample flags
     sflags = _sample_fields_available(e.sflags)
-    want_edf_fields = ["time", "gx", "gy", "pa"]  # XXX Expand?
     have_edf_fields = [field for field in want_edf_fields if sflags[field]]
     res["edf_sample_fields"] = have_edf_fields
     # Figure out the number of columns needed for the samples array
