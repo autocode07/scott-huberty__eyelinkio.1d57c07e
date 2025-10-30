@@ -160,11 +160,6 @@ def _read_raw_edf(fname):
     """Read data from raw EDF file into pyeparse format."""
     if not op.isfile(fname):
         raise OSError(f"File {fname} does not exist")
-
-    #
-    # First pass: get the number of each type of sample
-    #
-    n_samps = dict()
     offsets = dict()
     for key in _ets2pp.values():
         n_samps[key] = 0
@@ -177,7 +172,7 @@ def _read_raw_edf(fname):
                 raise RuntimeError(f"unknown type {event_constants[etype]}")
             ets = event_constants[etype]
             if ets in _ets2pp:
-                n_samps[_ets2pp[ets]] += 1
+                pass
 
     #
     # Now let's actually read in the data
@@ -185,14 +180,6 @@ def _read_raw_edf(fname):
     with _edf_open(fname) as edf:
         info = _parse_preamble(edf)
         etype = None
-        res = dict(
-            info=info,
-            samples=None,
-            n_samps=n_samps,
-            offsets=offsets,
-            edf_fields=dict(messages=["stime", "msg"]),
-            discrete=dict(),
-        )
         # XXX: pyeparse represented messages as byte strings.
         # XXX: Maybe we should use regular python strings?
         dtype = [("stime", np.float64), ("msg", f"|S{_MAX_MSG_LEN}")]
@@ -221,12 +208,6 @@ def _read_raw_edf(fname):
         "starts",
         "ends",
         )
-    info["sample_fields"] = info["sample_fields"][1:]  # omit time
-
-    #
-    # fix sample times
-    #
-    data = res["samples"][1:]
     data[data >= 100000000.0 - 1] = np.nan
     orig_times = res["samples"][0]  # original times
     assert np.array_equal(orig_times, np.sort(orig_times))
