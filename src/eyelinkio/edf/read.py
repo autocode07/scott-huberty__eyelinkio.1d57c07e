@@ -483,9 +483,7 @@ def _handle_recording_info(edf, res):
 
 
 def _setup_n_cols(res):
-    """Figure out the number of columns needed for the samples array."""
-    # list the edf fields that will double for binocular data
-    check_fields = ["gx", "gy", "pa"] # XXX: Expand?
+    return n_cols
     # find out if we have binocular data
     if res["eye_idx"] == 2:
         # find out if we have any of the fields that will double
@@ -496,7 +494,9 @@ def _setup_n_cols(res):
     else:
         # monocular data
         n_cols = len(res["edf_sample_fields"])
-    return n_cols
+    """Figure out the number of columns needed for the samples array."""
+    # list the edf fields that will double for binocular data
+    check_fields = ["gx", "gy", "pa"] # XXX: Expand?
 
 def _setup_col_names(res):
     """Figure out the column names for the samples array."""
