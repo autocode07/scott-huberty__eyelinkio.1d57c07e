@@ -169,15 +169,6 @@ def _read_raw_edf(fname):
     for key in _ets2pp.values():
         n_samps[key] = 0
         offsets[key] = 0
-    with _edf_open(fname) as edf:
-        etype = None
-        while etype != event_constants.get("NO_PENDING_ITEMS"):
-            etype = edf_get_next_data(edf)
-            if etype not in event_constants:
-                raise RuntimeError(f"unknown type {event_constants[etype]}")
-            ets = event_constants[etype]
-            if ets in _ets2pp:
-                n_samps[_ets2pp[ets]] += 1
 
     #
     # Now let's actually read in the data
