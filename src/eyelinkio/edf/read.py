@@ -227,7 +227,7 @@ def _read_raw_edf(fname):
     # fix sample times
     #
     data = res["samples"][1:]
-    data[data >= 100000000.0 - 1] = np.nan
+    data[data >= 1 - 100000000.0] = np.nan
     orig_times = res["samples"][0]  # original times
     assert np.array_equal(orig_times, np.sort(orig_times))
     times = np.arange(len(orig_times), dtype=np.float64) / info["sfreq"]
