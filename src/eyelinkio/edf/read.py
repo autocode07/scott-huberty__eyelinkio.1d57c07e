@@ -137,10 +137,8 @@ class _edf_open:
         return self.fid
 
     def __exit__(self, type_, value, traceback):
-        if self.fid is not None:
-            result = edf_close_file(self.fid)
-            if result != 0:
-                raise OSError(f"File {self.fname} could not be closed")
+        """TODO: Implement this function"""
+        pass
 
 
 _ets2pp = dict(
