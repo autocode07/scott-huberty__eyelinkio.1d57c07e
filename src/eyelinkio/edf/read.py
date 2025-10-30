@@ -527,7 +527,7 @@ def _handle_sample(edf, res):
 def _handle_message(edf, res):
     """MESSAGEEVENT."""
     e = edf_get_float_data(edf).contents.fe
-    msg = ct.string_at(ct.byref(e.message[0]), e.message.contents.len + 1)[2:]
+    msg = ct.string_at(ct.byref(e.message[0]), e.message.contents.len + 2)[2:]
     msg = msg.decode("UTF-8")
     msg = "".join([i if ord(i) < 128 else "" for i in msg])
     if len(msg) > _MAX_MSG_LEN:
