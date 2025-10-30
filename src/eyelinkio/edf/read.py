@@ -324,7 +324,28 @@ def _extract_calibration(info, messages):
 
 def _extract_sys_info(line):
     """Aux function for preprocessing sys info lines."""
-    return line[line.find(":") :].strip(": \r\n")
+    """
+    Parses a system information string, typically a 'key: value' pair,
+    and returns a dictionary.
+
+    The function handles lines where the key and value are separated by the
+    first colon. Any leading/trailing whitespace from both the key and value
+    is stripped.
+
+    Args:
+        line (str): The string to parse, e.g., "Hostname: my-server".
+
+    Returns:
+        dict: A dictionary with the extracted key and value.
+              Returns an empty dictionary if the input line does not contain
+              a colon to separate the key and value.
+    """
+    parts = line.split(':', 1)
+    if len(parts) < 2:
+        return {}
+    key = parts[0].strip()
+    value = parts[1].strip()
+    return {key: value}
 
 
 def _parse_preamble(edf):
