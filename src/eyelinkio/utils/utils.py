@@ -83,53 +83,24 @@ def to_mne(edf_obj):
         A list of Calibration objects.
     """
     mne = _check_mne_installed(strict=True)
-
-    # in mne we need to specify the eye in the ch name, or pick functions will fail
-    is_binocular = edf_obj["info"]["eye"] == "BINOCULAR"
-    if is_binocular:
-        ch_names = edf_obj["info"]["sample_fields"]
-    else: # MONOCULAR
-        eye = edf_obj["info"]["eye"].split("_")[0].lower()
-        ch_names = edf_obj["info"]["sample_fields"]
-        ch_names = [f"{ch}_{eye}" for ch in ch_names]
-    ch_types = []
-    more_info = {}
-    # Set channel types
-    for ch in ch_names:
-        if is_binocular:
-            eye = ch.split("_")[-1].lower()
-            assert eye in ["left", "right"]
-        if ch.startswith(("xpos", "ypos")):
-            ch_types.append("eyegaze")
-            if ch.startswith("x"):
-                more_info[f"{ch}"] = ("eyegaze", "px", f"{eye}", "x")
-            elif ch.startswith("y"):
-                more_info[f"{ch}"] = ("eyegaze", "px", f"{eye}", "y")
-        elif ch.startswith("ps"):
-            ch_types.append("pupil")
-            more_info[f"{ch}"] = ("pupil", "au", f"{eye}")
-        else:
-            warn(f"Unknown channel type: {ch}. Setting to misc.")
-            ch_types.append("misc")
-
-    # Create the info structure
-    info = mne.create_info(
-        ch_names=ch_names, sfreq=edf_obj["info"]["sfreq"], ch_types=ch_types
-    )
-    # force timezone to UTC
-    dt = edf_obj["info"]["meas_date"]
-    tz = timezone(timedelta(hours=0))
-    dt = dt.replace(tzinfo=tz)
-    info.set_meas_date(dt)
-
-    # Create the raw object
-    raw = mne.io.RawArray(edf_obj["samples"], info)
-    # This will set the loc array etc.
-    mne.preprocessing.eyetracking.set_channel_types_eyetrack(raw, more_info)
-    # Add annotations
+    
+    # Get sample data and info
+    data = edf_obj["samples"]
+    ch_names = edf_obj["info"]["sample_fields"]
+    sfreq = edf_obj["info"]["sample_rate"]
+    
+    # Create MNE info object
+    info = mne.create_info(ch_names=ch_names, sfreq=sfreq, ch_types='eyegaze')
+    
+    # Create RawArray object with the data
+    raw = mne.io.RawArray(data, info)
+    
+    # Add annotations for events
     raw = _add_annotations(edf_obj, raw)
-    # Add calibration
+    
+    # Create calibrations
     calibrations = _create_calibration(edf_obj)
+    
     return raw, calibrations
 
 
