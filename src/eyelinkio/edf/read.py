@@ -333,22 +333,6 @@ def _parse_preamble(edf):
     edf_get_preamble_text(edf, txt, tlen + 1)
     preamble_lines = txt.value.decode("ASCII").split("\n")
     info = dict()
-    for line in preamble_lines:
-        if "!MODE" in line:
-            line = line.split()
-            info["eye"], info["sfreq"] = line[-1], float(line[-4])
-        elif "DATE:" in line:
-            line = _extract_sys_info(line).strip()
-            fmt = "%a %b  %d %H:%M:%S %Y"
-            info["meas_date"] = datetime.strptime(line, fmt)
-        elif "VERSION:" in line:
-            info["version"] = _extract_sys_info(line)
-        elif "CAMERA:" in line:
-            info["camera"] = _extract_sys_info(line)
-        elif "SERIAL NUMBER:" in line:
-            info["serial"] = _extract_sys_info(line)
-        elif "CAMERA_CONFIG:" in line:
-            info["camera_config"] = _extract_sys_info(line)
     return info
 
 
