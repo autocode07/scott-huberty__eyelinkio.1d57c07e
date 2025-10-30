@@ -117,8 +117,27 @@ class EDF(dict):
         calibrations : list of Calibration
             A list of Calibration objects.
         """
-        from ..utils import to_mne
-        return to_mne(self)
+        from ..mne_io import RawEyelink, Calibration
+    
+        # Create RawEyelink object from the EDF data
+        raw = RawEyelink(
+            data=self._samples,
+            times=self._times,
+            info=self.info
+        )
+    
+        # Extract calibrations
+        calibrations = []
+        for cal_info in self.info.get('calibrations', []):
+            calibration = Calibration(
+                onset=cal_info['onset'],
+                eye=cal_info['eye'],
+                validation=cal_info['validation'],
+                model=cal_info['model']
+            )
+            calibrations.append(calibration)
+    
+        return raw, calibrations
 
 class _edf_open:
     """Context manager for opening EDF files."""
