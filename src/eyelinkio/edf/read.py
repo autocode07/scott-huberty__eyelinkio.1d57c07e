@@ -375,25 +375,16 @@ def _sample_fields_available(sflags):
     with data and can be considered as useful information.
     """
     return dict(
-        time=bool(sflags & defines.SAMPLE_TIMESTAMP),  # sample time
-        gx=bool(sflags & defines.SAMPLE_GAZEXY),  # gaze X position
-        gy=bool(sflags & defines.SAMPLE_GAZEXY),  # gaze Y position
-        pa=bool(sflags & defines.SAMPLE_PUPILSIZE),  # pupil size
-        left=bool(sflags & defines.SAMPLE_LEFT),  # left eye data
-        right=bool(sflags & defines.SAMPLE_RIGHT),  # right eye data
-        pupilxy=bool(sflags & defines.SAMPLE_PUPILXY),  # raw eye position
-        hrefxy=bool(sflags & defines.SAMPLE_HREFXY),  # href eye position
-        gazeres=bool(sflags & defines.SAMPLE_GAZERES),  # x,y pixels per deg
-        status=bool(sflags & defines.SAMPLE_STATUS),  # sample status
-        inputs=bool(sflags & defines.SAMPLE_INPUTS),  # sample inputs
-        button=bool(sflags & defines.SAMPLE_BUTTONS),  # sample buttons
-        headpos=bool(sflags & defines.SAMPLE_HEADPOS),  # sample head pos
-        # if this flag is set for the sample add .5ms to the sample time
-        addoffset=bool(sflags & defines.SAMPLE_ADD_OFFSET),
-        # reserved variable-length tagged
+        time=bool(sflags & defines.SAMPLE_TIME),
+        gx=bool(sflags & defines.SAMPLE_GAZEXY),
+        gy=bool(sflags & defines.SAMPLE_GAZEXY), 
+        pa=bool(sflags & defines.SAMPLE_PUPILSIZE),
+        gres=bool(sflags & defines.SAMPLE_GAZERES),
+        status=bool(sflags & defines.SAMPLE_STATUS),
+        inputs=bool(sflags & defines.SAMPLE_INPUTS),
+        buttons=bool(sflags & defines.SAMPLE_BUTTONS),
+        hdata=bool(sflags & defines.SAMPLE_HEADPOS),
         tagged=bool(sflags & defines.SAMPLE_TAGGED),
-        # user-defineabe variable-length tagged
-        utagged=bool(sflags & defines.SAMPLE_UTAGGED),
     )
 
 
