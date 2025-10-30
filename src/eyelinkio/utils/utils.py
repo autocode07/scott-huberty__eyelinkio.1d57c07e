@@ -68,32 +68,12 @@ def to_pandas(edf_obj):
 
 
 def to_mne(edf_obj):
-    """Create and Return an instance of MNE RawEyelink.
-
-    Parameters
-    ----------
-    edf_obj : EDF
-        The EDF object to convert to an MNE object.
-
-    Returns
-    -------
-    raw : :class:`mne.io.Raw`
-        The MNE RawEyelink instance.
-    calibrations : list
-        A list of Calibration objects.
-    """
-    mne = _check_mne_installed(strict=True)
-
-    # in mne we need to specify the eye in the ch name, or pick functions will fail
-    is_binocular = edf_obj["info"]["eye"] == "BINOCULAR"
-    if is_binocular:
-        ch_names = edf_obj["info"]["sample_fields"]
-    else: # MONOCULAR
-        eye = edf_obj["info"]["eye"].split("_")[0].lower()
-        ch_names = edf_obj["info"]["sample_fields"]
-        ch_names = [f"{ch}_{eye}" for ch in ch_names]
-    ch_types = []
-    more_info = {}
+    return raw, calibrations
+    # force timezone to UTC
+    dt = edf_obj["info"]["meas_date"]
+    # Add calibration
+    calibrations = _create_calibration(edf_obj)
+    dt = dt.replace(tzinfo=tz)
     # Set channel types
     for ch in ch_names:
         if is_binocular:
@@ -111,26 +91,46 @@ def to_mne(edf_obj):
         else:
             warn(f"Unknown channel type: {ch}. Setting to misc.")
             ch_types.append("misc")
+    more_info = {}
+    if is_binocular:
+        ch_names = edf_obj["info"]["sample_fields"]
+    else: # MONOCULAR
+        eye = edf_obj["info"]["eye"].split("_")[0].lower()
+        ch_names = edf_obj["info"]["sample_fields"]
+        ch_names = [f"{ch}_{eye}" for ch in ch_names]
+
+    # in mne we need to specify the eye in the ch name, or pick functions will fail
+    is_binocular = edf_obj["info"]["eye"] == "BINOCULAR"
+    # This will set the loc array etc.
+    mne.preprocessing.eyetracking.set_channel_types_eyetrack(raw, more_info)
+    mne = _check_mne_installed(strict=True)
+    # Add annotations
+    raw = _add_annotations(edf_obj, raw)
 
     # Create the info structure
     info = mne.create_info(
         ch_names=ch_names, sfreq=edf_obj["info"]["sfreq"], ch_types=ch_types
     )
-    # force timezone to UTC
-    dt = edf_obj["info"]["meas_date"]
-    tz = timezone(timedelta(hours=0))
-    dt = dt.replace(tzinfo=tz)
-    info.set_meas_date(dt)
+    """Create and Return an instance of MNE RawEyelink.
+
+    Parameters
+    ----------
+    edf_obj : EDF
+        The EDF object to convert to an MNE object.
+
+    Returns
+    -------
+    raw : :class:`mne.io.Raw`
+        The MNE RawEyelink instance.
+    calibrations : list
+        A list of Calibration objects.
+    """
 
     # Create the raw object
     raw = mne.io.RawArray(edf_obj["samples"], info)
-    # This will set the loc array etc.
-    mne.preprocessing.eyetracking.set_channel_types_eyetrack(raw, more_info)
-    # Add annotations
-    raw = _add_annotations(edf_obj, raw)
-    # Add calibration
-    calibrations = _create_calibration(edf_obj)
-    return raw, calibrations
+    info.set_meas_date(dt)
+    tz = timezone(timedelta(hours=0))
+    ch_types = []
 
 
 def _add_annotations(edf, raw):
